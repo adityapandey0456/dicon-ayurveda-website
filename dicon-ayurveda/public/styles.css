@@ -733,3 +733,53 @@ footer a:hover {
 .store-product-price { margin-top: auto; padding: 12px 0; display: flex; flex-wrap: wrap; gap: 12px; color: #173c2b; }
 .product-order-btn { border: 0; border-radius: 8px; padding: 14px; background: #173c2b; color: white; font: inherit; font-weight: 600; cursor: pointer; }
 @media(max-width: 480px) { .admin-product-card { grid-template-columns: 76px minmax(0,1fr); gap: 10px; padding: 10px; } .admin-product-image { width: 76px; height: 76px; } .store-product-image, .store-product-image img { height: 220px; } }
+/* Company logo size fix */
+img.brand-logo,
+img[src="/images/logo.png"] {
+    width: 60px !important;
+    height: 60px !important;
+    max-width: 60px !important;
+    max-height: 60px !important;
+    object-fit: contain !important;
+    display: block;
+    flex-shrink: 0;
+    border-radius: 8px;
+}
+
+/* Mobile logo size */
+@media (max-width: 600px) {
+    img.brand-logo,
+    img[src="/images/logo.png"] {
+        width: 45px !important;
+        height: 45px !important;
+        max-width: 45px !important;
+        max-height: 45px !important;
+    }
+}
+/* About section company logo */
+.about-mark {
+    width: 220px !important;
+    height: 220px !important;
+    border: none !important;
+    background: transparent !important;
+}
+
+.about-mark::before,
+.about-mark::after {
+    display: none !important;
+}
+
+.about-mark .about-logo {
+    width: 210px !important;
+    height: 210px !important;
+    object-fit: contain;
+    border-radius: 16px;
+}
+
+@media (max-width: 600px) {
+    .about-mark,
+    .about-mark .about-logo {
+        width: 160px !important;
+        height: 160px !important;
+    }
+}

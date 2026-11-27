@@ -1,384 +1,281 @@
 
-const $ = s => document.querySelector(s);
+const API = "";
+const $ = (selector) => document.querySelector(selector);
 
 let products = [];
 let selectedProduct = null;
-let authMode = 'login';
+let orderQuantity = 1;
 
-async function api(url, opts = {}) {
-  const r = await fetch(url, {
-    credentials: 'same-origin',
-    ...opts,
+const money = (value) =>
+  new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(Number(value || 0));
+
+const escapeHTML = (value = "") =>
+  String(value).replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[char]);
+
+async function api(url, options = {}) {
+  const response = await fetch(API + url, {
     headers: {
-      ...(opts.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
-      ...(opts.headers || {})
-    }
+      "Content-Type": "application/json",
+      ...(options.headers || {}),
+    },
+    ...options,
   });
 
-  const data = await r.json().catch(() => ({}));
+  const data = await response.json().catch(() => ({}));
 
-  if (!r.ok) throw new Error(data.error || 'Request failed');
+  if (!response.ok) {
+    throw new Error(data.error || data.message || "Request failed");
+  }
 
   return data;
 }
 
-function esc(s) {
-  return String(s ?? '').replace(/[&<>"']/g, c => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-  }[c]));
+function productImage(product) {
+  return product.image || product.image_url || product.imageUrl || "";
 }
 
-function safeUrl(value) {
-  try {
-    const url = new URL(value, window.location.origin);
+function renderProducts() {
+  const grid = $("#storeProductGrid");
+  if (!grid) return;
 
-    if (!['http:', 'https:'].includes(url.protocol)) return '';
-
-    return esc(url.href);
-  } catch {
-    return '';
-  }
-}
-
-function money(v) {
-  return v == null
-    ? 'Price shared on enquiry'
-    : new Intl.NumberFormat('en-IN', {
-        style: 'currency',
-        currency: 'INR',
-        maximumFractionDigits: 0
-      }).format(v);
-}
-
-function openModal(id) {
-  $('#' + id).classList.add('open');
-}
-
-function closeModal(id) {
-  $('#' + id).classList.remove('open');
-}
-
-document.querySelectorAll('[data-close]').forEach(b => {
-  b.addEventListener('click', () => closeModal(b.dataset.close));
-});
-
-document.querySelectorAll('.modal').forEach(m => {
-  m.addEventListener('click', e => {
-    if (e.target === m) m.classList.remove('open');
-  });
-});
-
-$('#menuBtn').addEventListener('click', () => {
-  $('nav').classList.toggle('show');
-});
-
-document.querySelectorAll('nav a').forEach(a => {
-  a.addEventListener('click', () => $('nav').classList.remove('show'));
-});
-
-// PRODUCTS
-
-async function loadProducts() {
-  products = await api('/api/products');
-
-  if (!products.length) return;
-
-  selectedProduct = products[0];
-
-  $('#productName').textContent = selectedProduct.name;
-  $('#productDescription').textContent = selectedProduct.description;
-  $('#productPrice').textContent = money(selectedProduct.price);
-  $('#mainProductImage').src = selectedProduct.image;
-  $('#orderProductId').value = selectedProduct.id;
-}
-
-document.querySelectorAll('.thumb').forEach(b => {
-  b.addEventListener('click', () => {
-    document.querySelectorAll('.thumb').forEach(x => {
-      x.classList.remove('active');
-    });
-
-    b.classList.add('active');
-    $('#mainProductImage').src = b.dataset.image;
-  });
-});
-
-// QUANTITY
-
-$('#qtyMinus').onclick = () => {
-  $('#quantity').value = Math.max(
-    1,
-    (Number($('#quantity').value) || 1) - 1
-  );
-};
-
-$('#qtyPlus').onclick = () => {
-  $('#quantity').value = Math.min(
-    99,
-    (Number($('#quantity').value) || 1) + 1
-  );
-};
-
-// ORDER FORM
-
-$('#orderBtn').onclick = () => {
-  if (!selectedProduct) return;
-
-  $('#orderForm').elements.quantity.value = $('#quantity').value;
-
-  openModal('orderModal');
-};
-
-$('#orderForm').addEventListener('submit', async e => {
-  e.preventDefault();
-
-  const f = e.currentTarget;
-  const d = Object.fromEntries(new FormData(f));
-
-  $('#orderMessage').textContent = 'Submitting…';
-
-  try {
-    const r = await api('/api/orders', {
-      method: 'POST',
-      body: JSON.stringify(d)
-    });
-
-    const whatsappUrl = safeUrl(r.whatsappUrl);
-
-    $('#orderMessage').innerHTML = `
-      <div class="success">
-        Enquiry submitted successfully!
-
-        <br><br>
-        Your tracking ID is:
-
-        <br>
-        <b>${esc(r.trackingCode)}</b>
-
-        <br><br>
-        Save this ID to check your order progress.
-
-        ${
-          whatsappUrl
-            ? `<br><a class="text-link" href="${whatsappUrl}" target="_blank" rel="noopener noreferrer">Continue on WhatsApp →</a>`
-            : ''
-        }
+  if (!products.length) {
+    grid.innerHTML = `
+      <div class="empty-products">
+        <p>अभी कोई product उपलब्ध नहीं है।</p>
       </div>
     `;
-
-    f.reset();
-
-  } catch (err) {
-    $('#orderMessage').innerHTML = `
-      <div class="error">${esc(err.message)}</div>
-    `;
+    return;
   }
-});
 
-// ORDER TRACKING
+  grid.innerHTML = products.map((product) => {
+    const image = productImage(product);
+    const price = Number(product.price || 0);
+    const comparePrice = Number(product.compare_price || product.comparePrice || 0);
 
-function renderTracking(o) {
-  const status = esc(o.status || 'Enquiry received');
+    return `
+      <article class="store-product-card">
+        <div class="store-product-image">
+          ${
+            image
+              ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" loading="lazy">`
+              : `<div class="product-no-image">DICON AYURVEDA</div>`
+          }
+        </div>
 
-  const courierLink = o.tracking_url
-    ? safeUrl(o.tracking_url)
-    : '';
+        <div class="store-product-copy">
+          <h3>${escapeHTML(product.name || "Ayurvedic Product")}</h3>
+          <p>${escapeHTML(product.description || "")}</p>
 
-  return `
-    <div class="status-card">
+          <div class="store-product-price">
+            <strong>${product.price == null ? "Price on enquiry" : money(price)}</strong>
+            ${
+              product.price != null && comparePrice > price
+                ? `<del>${money(comparePrice)}</del>`
+                : ""
+            }
+          </div>
 
-      <h3>${esc(o.product_name)}</h3>
-
-      <p>
-        <b>Tracking ID:</b>
-        ${esc(o.tracking_code)}
-      </p>
-
-      <p>
-        <b>Quantity:</b>
-        ${esc(o.quantity)}
-      </p>
-
-      <p>
-        <b>Order Status:</b>
-        <span class="status-pill">${status}</span>
-      </p>
-
-      ${
-        o.courier
-          ? `<p><b>Courier Partner:</b> ${esc(o.courier)}</p>`
-          : ''
-      }
-
-      ${
-        o.courier_tracking
-          ? `<p><b>AWB / Tracking Number:</b> ${esc(o.courier_tracking)}</p>`
-          : ''
-      }
-
-      ${
-        o.tracking_note
-          ? `
-            <div class="tracking-update">
-              <b>Latest Delivery Update</b>
-              <p>${esc(o.tracking_note)}</p>
-            </div>
-          `
-          : ''
-      }
-
-      ${
-        courierLink
-          ? `
-            <p>
-              <a
-                class="text-link"
-                href="${courierLink}"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Track shipment on courier website →
-              </a>
-            </p>
-          `
-          : ''
-      }
-
-      <p>
-        <small>
-          Last updated:
-          ${o.updated_at
-            ? new Date(o.updated_at + 'Z').toLocaleString('en-IN')
-            : 'Not available'}
-        </small>
-      </p>
-
-    </div>
-  `;
+          <button
+            class="product-order-btn"
+            type="button"
+            data-order-product="${escapeHTML(product.id)}">
+            Enquire / Order
+          </button>
+        </div>
+      </article>
+    `;
+  }).join("");
 }
 
-$('#trackForm').addEventListener('submit', async e => {
-  e.preventDefault();
+async function loadProducts() {
+  const grid = $("#storeProductGrid");
 
-  const d = Object.fromEntries(new FormData(e.currentTarget));
-
-  $('#trackResult').textContent = 'Checking your order…';
-
-  try {
-    const o = await api('/api/orders/track', {
-      method: 'POST',
-      body: JSON.stringify(d)
-    });
-
-    $('#trackResult').innerHTML = renderTracking(o);
-
-  } catch (err) {
-    $('#trackResult').innerHTML = `
-      <div class="error">${esc(err.message)}</div>
-    `;
+  if (grid) {
+    grid.innerHTML = "<p>Products load हो रहे हैं...</p>";
   }
-});
 
-// CUSTOMER ACCOUNT
-
-$('#accountBtn').onclick = () => {
-  window.location.href = '/login';
-};
-
-document.querySelectorAll('[data-auth]').forEach(b => {
-  b.onclick = () => {
-    authMode = b.dataset.auth;
-
-    document.querySelectorAll('[data-auth]').forEach(x => {
-      x.classList.toggle('active', x === b);
-    });
-
-    $('#authTitle').textContent =
-      authMode === 'login'
-        ? 'Welcome back'
-        : 'Create your account';
-
-    $('#registerFields').hidden = authMode !== 'register';
-    $('#authMessage').textContent = '';
-  };
-});
-
-async function refreshAccount() {
   try {
-    const r = await api('/api/auth/me');
+    const result = await api("/api/products");
+    products = Array.isArray(result)
+      ? result
+      : result.products || [];
 
-    if (r.user) {
-      $('#authTitle').textContent = `Hello, ${r.user.name}`;
-      $('#authForm').hidden = true;
+    renderProducts();
+  } catch (error) {
+    console.error("Products loading error:", error);
 
-      const orders = await api('/api/orders/mine');
-
-      $('#accountOrders').innerHTML = `
-        <button class="btn btn-outline" id="logoutBtn">
-          Sign out
-        </button>
-
-        <h3>Your Enquiries & Delivery Tracking</h3>
-
-        ${
-          orders.length
-            ? orders.map(o => renderTracking(o)).join('')
-            : 'No enquiries linked to this account yet.'
-        }
+    if (grid) {
+      grid.innerHTML = `
+        <p>Products load नहीं हो पाए। कृपया page refresh करें।</p>
       `;
-
-      $('#logoutBtn').onclick = async () => {
-        await api('/api/auth/logout', {
-          method: 'POST'
-        });
-
-        $('#authForm').hidden = false;
-        $('#accountOrders').innerHTML = '';
-        $('#authTitle').textContent = 'Welcome back';
-      };
-
-    } else {
-      $('#authForm').hidden = false;
-      $('#accountOrders').innerHTML = '';
     }
-
-  } catch (e) {
-    $('#authForm').hidden = false;
   }
 }
 
-// LOGIN / REGISTER
+function openOrderModal(product) {
+  if (!product) return;
 
-$('#authForm').addEventListener('submit', async e => {
-  e.preventDefault();
+  selectedProduct = product;
+  orderQuantity = 1;
 
-  const d = Object.fromEntries(new FormData(e.currentTarget));
+  const modal = $("#orderModal");
+  const productId = $("#orderProductId");
+  const quantity = $("#orderQuantity");
+  const productName = $("#orderProductName");
 
-  try {
-    await api(`/api/auth/${authMode}`, {
-      method: 'POST',
-      body: JSON.stringify(d)
-    });
+  if (productId) productId.value = product.id;
+  if (quantity) quantity.value = "1";
+  if (productName) productName.textContent = product.name;
 
-    $('#authMessage').textContent = 'Signed in successfully.';
-
-    await refreshAccount();
-
-  } catch (err) {
-    $('#authMessage').innerHTML = `
-      <div class="error">${esc(err.message)}</div>
-    `;
+  if (modal) {
+    modal.classList.add("active");
+    modal.style.display = "flex";
   }
+}
+
+function closeModal(modal) {
+  if (!modal) return;
+  modal.classList.remove("active");
+  modal.style.display = "";
+}
+
+function setupProductOrders() {
+  const grid = $("#storeProductGrid");
+  if (!grid) return;
+
+  grid.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-order-product]");
+    if (!button) return;
+
+    const product = products.find(
+      (item) => String(item.id) === String(button.dataset.orderProduct)
+    );
+
+    if (product) openOrderModal(product);
+  });
+}
+
+function setupModal() {
+  document.querySelectorAll("[data-close]").forEach((button) => {
+    button.addEventListener("click", () => {
+      closeModal(button.closest(".modal"));
+      closeModal($("#orderModal"));
+    });
+  });
+
+  document.querySelectorAll(".modal").forEach((modal) => {
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) closeModal(modal);
+    });
+  });
+
+  const minus = $("#qtyMinus");
+  const plus = $("#qtyPlus");
+  const quantity = $("#orderQuantity");
+
+  if (minus && quantity) {
+    minus.addEventListener("click", () => {
+      orderQuantity = Math.max(1, orderQuantity - 1);
+      quantity.value = String(orderQuantity);
+    });
+  }
+
+  if (plus && quantity) {
+    plus.addEventListener("click", () => {
+      orderQuantity += 1;
+      quantity.value = String(orderQuantity);
+    });
+  }
+
+  if (quantity) {
+    quantity.addEventListener("change", () => {
+      orderQuantity = Math.max(1, Number(quantity.value) || 1);
+      quantity.value = String(orderQuantity);
+    });
+  }
+}
+
+function setupOrderForm() {
+  const form = $("#orderForm");
+  if (!form) return;
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const submitButton = form.querySelector('[type="submit"]');
+    const originalText = submitButton?.textContent;
+
+    try {
+      const formData = new FormData(form);
+      const payload = Object.fromEntries(formData.entries());
+
+      payload.productId =
+        payload.productId || selectedProduct?.id;
+
+      payload.quantity = Math.max(
+        1,
+        Number(payload.quantity || orderQuantity || 1)
+      );
+
+      if (!payload.productId) {
+        throw new Error("कृपया पहले product select करें।");
+      }
+
+      if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.textContent = "Submitting...";
+      }
+
+      await api("/api/orders", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+
+      alert("आपका order request सफलतापूर्वक भेज दिया गया है।");
+      form.reset();
+      closeModal($("#orderModal"));
+    } catch (error) {
+      alert(error.message || "Order submit नहीं हो पाया।");
+    } finally {
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = originalText || "Submit Order";
+      }
+    }
+  });
+}
+
+function setupMobileMenu() {
+  const menuButton = $("#menuBtn");
+  const nav = $("#navLinks");
+
+  if (menuButton && nav) {
+    menuButton.addEventListener("click", () => {
+      nav.classList.toggle("active");
+    });
+  }
+}
+
+function setupFooterYear() {
+  const year = $("#currentYear");
+  if (year) year.textContent = new Date().getFullYear();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  setupProductOrders();
+  setupModal();
+  setupOrderForm();
+  setupMobileMenu();
+  setupFooterYear();
+  loadProducts();
 });
-
-// FOOTER YEAR
-
-$('#year').textContent = new Date().getFullYear();
-
-// INITIALIZE
-
-loadProducts().catch(e => console.error(e));

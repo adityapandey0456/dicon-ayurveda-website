@@ -6,7 +6,9 @@ async function api(url, opts = {}) {
     credentials: 'same-origin',
     ...opts,
     headers: {
-      ...(opts.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
+      ...(opts.body instanceof FormData ? {} : {
+        'Content-Type': 'application/json'
+      }),
       ...(opts.headers || {})
     }
   });
@@ -19,22 +21,14 @@ async function api(url, opts = {}) {
 let orders = [], products = [];
 
 const ORDER_STATUSES = [
-  'Enquiry received',
-  'Confirmed',
-  'Processing',
-  'Picked up',
-  'Shipped',
-  'In transit',
-  'Out for delivery',
-  'Delivery attempted',
-  'Delivered',
-  'Cancelled',
-  'Returned'
+  'Enquiry received', 'Confirmed', 'Processing',
+  'Picked up', 'Shipped', 'In transit',
+  'Out for delivery', 'Delivery attempted',
+  'Delivered', 'Cancelled', 'Returned'
 ];
 
 $('#loginForm').onsubmit = async e => {
   e.preventDefault();
-
   const d = Object.fromEntries(new FormData(e.currentTarget));
 
   try {
@@ -42,7 +36,6 @@ $('#loginForm').onsubmit = async e => {
       method: 'POST',
       body: JSON.stringify(d)
     });
-
     await boot();
   } catch (err) {
     $('#loginMsg').textContent = err.message;
@@ -57,10 +50,7 @@ async function boot() {
   $('#loginPanel').hidden = true;
   $('#dashboard').hidden = false;
 
-  await Promise.all([
-    loadOrders(),
-    loadProducts()
-  ]);
+  await Promise.all([loadOrders(), loadProducts()]);
 }
 
 async function loadOrders() {
@@ -75,70 +65,35 @@ async function loadOrders() {
   $('#ordersBody').innerHTML = orders.map(o => `
     <tr>
       <td>
-        <b>${esc(o.tracking_code)}</b>
-        <br>
+        <b>${esc(o.tracking_code)}</b><br>
         <small>${new Date(o.created_at + 'Z').toLocaleDateString('en-IN')}</small>
       </td>
-
       <td>
-        ${esc(o.customer_name)}
-        <br>${esc(o.phone)}
-        <br>${esc(o.email || '')}
-        <br><small>${esc(o.address)}</small>
+        ${esc(o.customer_name)}<br>
+        ${esc(o.phone)}<br>
+        ${esc(o.email || '')}<br>
+        <small>${esc(o.address)}</small>
       </td>
-
       <td>
-        ${esc(o.product_name)}
-        <br>Qty: ${o.quantity}
-        <br><small>${esc(o.notes || '')}</small>
+        ${esc(o.product_name)}<br>
+        Qty: ${esc(o.quantity)}<br>
+        <small>${esc(o.notes || '')}</small>
       </td>
-
       <td>
         <select data-status="${o.id}">
           ${ORDER_STATUSES.map(s => `
-            <option value="${s}" ${s === o.status ? 'selected' : ''}>
-              ${s}
-            </option>
+            <option value="${s}" ${s === o.status ? 'selected' : ''}>${s}</option>
           `).join('')}
         </select>
       </td>
-
       <td>
-        <input
-          data-courier="${o.id}"
-          placeholder="Courier partner"
-          value="${esc(o.courier || '')}"
-        >
-
-        <input
-          data-track="${o.id}"
-          placeholder="AWB / Tracking number"
-          value="${esc(o.courier_tracking || '')}"
-        >
-
-        <input
-          data-track-url="${o.id}"
-          placeholder="Courier tracking URL"
-          value="${esc(o.tracking_url || '')}"
-        >
-
-        <textarea
-          data-track-note="${o.id}"
-          placeholder="Latest location / delivery update"
-          rows="2"
-        >${esc(o.tracking_note || '')}</textarea>
-
-        ${
-          o.tracking_url
-            ? `<a href="${safeUrl(o.tracking_url)}" target="_blank" rel="noopener noreferrer">Open tracking page</a>`
-            : ''
-        }
+        <input data-courier="${o.id}" placeholder="Courier partner" value="${esc(o.courier || '')}">
+        <input data-track="${o.id}" placeholder="AWB / Tracking number" value="${esc(o.courier_tracking || '')}">
+        <input data-track-url="${o.id}" placeholder="Courier tracking URL" value="${esc(o.tracking_url || '')}">
+        <textarea data-track-note="${o.id}" rows="2" placeholder="Latest delivery update">${esc(o.tracking_note || '')}</textarea>
       </td>
-
       <td>
-        <button class="btn btn-primary" data-save="${o.id}">
-          Save Update
-        </button>
+        <button class="btn btn-primary" data-save="${o.id}">Save Update</button>
       </td>
     </tr>
   `).join('') || '<tr><td colspan="6">No enquiries yet.</td></tr>';
@@ -147,12 +102,6 @@ async function loadOrders() {
     b.onclick = async () => {
       const id = b.dataset.save;
 
-      const status = $(`[data-status="${id}"]`).value;
-      const courier = $(`[data-courier="${id}"]`).value.trim();
-      const courierTracking = $(`[data-track="${id}"]`).value.trim();
-      const trackingUrl = $(`[data-track-url="${id}"]`).value.trim();
-      const trackingNote = $(`[data-track-note="${id}"]`).value.trim();
-
       try {
         b.disabled = true;
         b.textContent = 'Saving...';
@@ -160,17 +109,15 @@ async function loadOrders() {
         await api(`/api/admin/orders/${id}`, {
           method: 'PATCH',
           body: JSON.stringify({
-            status,
-            courier,
-            courierTracking,
-            trackingUrl,
-            trackingNote
+            status: $(`[data-status="${id}"]`).value,
+            courier: $(`[data-courier="${id}"]`).value.trim(),
+            courierTracking: $(`[data-track="${id}"]`).value.trim(),
+            trackingUrl: $(`[data-track-url="${id}"]`).value.trim(),
+            trackingNote: $(`[data-track-note="${id}"]`).value.trim()
           })
         });
 
-        b.textContent = 'Saved';
         await loadOrders();
-
       } catch (err) {
         alert(err.message);
         b.disabled = false;
@@ -180,62 +127,145 @@ async function loadOrders() {
   });
 }
 
+// PRODUCT CARDS IN ADMIN
+
 async function loadProducts() {
   products = await api('/api/products');
 
   $('#totalProducts').textContent = products.length;
 
-  $('#productsList').innerHTML = products.map(p => `
-    <div class="product-item">
-      <img src="${esc(p.image)}" alt="">
-      <div>
-        <b>${esc(p.name)}</b>
-        <br>
-        ${p.price == null ? 'Price on enquiry' : '₹' + p.price}
-      </div>
-      <button class="btn btn-outline" data-remove="${p.id}">
-        Remove
-      </button>
-    </div>
-  `).join('') || 'No active products';
+  const list = $('#productsList');
 
-  document.querySelectorAll('[data-remove]').forEach(b => {
-    b.onclick = async () => {
+  if (!products.length) {
+    list.innerHTML = '<p>No active products. Add your first product.</p>';
+    return;
+  }
+
+  list.innerHTML = `
+    <div class="admin-products-grid">
+      ${products.map(p => `
+        <article class="admin-product-card">
+          <img
+            class="admin-product-image"
+            src="${esc(p.image || '/uploads/diacare-front.jpeg')}"
+            alt="${esc(p.name)}"
+          >
+
+          <div class="admin-product-copy">
+            <h3>${esc(p.name)}</h3>
+            <p>${esc(p.description || '')}</p>
+
+            <strong>
+              ${p.price == null
+                ? 'Price on enquiry'
+                : '₹' + Number(p.price).toLocaleString('en-IN')}
+            </strong>
+
+            <div class="admin-product-actions">
+              <button type="button" class="btn btn-outline" data-edit="${p.id}">
+                Edit
+              </button>
+
+              <button type="button" class="btn btn-remove" data-remove="${p.id}">
+                Remove
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join('')}
+    </div>
+  `;
+
+  list.querySelectorAll('[data-remove]').forEach(button => {
+    button.onclick = async () => {
       if (!confirm('Remove this product from the website?')) return;
 
       try {
-        await api(`/api/admin/products/${b.dataset.remove}`, {
+        button.disabled = true;
+
+        await api(`/api/admin/products/${button.dataset.remove}`, {
           method: 'DELETE'
         });
 
         await loadProducts();
       } catch (err) {
         alert(err.message);
+        button.disabled = false;
       }
+    };
+  });
+
+  list.querySelectorAll('[data-edit]').forEach(button => {
+    button.onclick = () => {
+      const p = products.find(x => String(x.id) === button.dataset.edit);
+      if (!p) return;
+
+      const form = $('#productForm');
+
+      form.elements.name.value = p.name || '';
+      form.elements.description.value = p.description || '';
+      form.elements.price.value = p.price ?? '';
+      form.elements.comparePrice.value = p.compare_price ?? '';
+
+      form.dataset.editId = p.id;
+
+      const submit = form.querySelector('button[type="submit"], button:not([type])');
+      submit.textContent = 'Save product changes';
+
+      $('#productMsg').textContent = 'Editing: ' + p.name;
+
+      form.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
     };
   });
 }
 
+// ADD / EDIT PRODUCT
+
 $('#productForm').onsubmit = async e => {
   e.preventDefault();
 
-  const f = new FormData(e.currentTarget);
+  const form = e.currentTarget;
+  const f = new FormData(form);
+  const editId = form.dataset.editId;
+
+  const submit = form.querySelector('button[type="submit"], button:not([type])');
 
   try {
-    await api('/api/admin/products', {
-      method: 'POST',
-      body: f
-    });
+    submit.disabled = true;
+    submit.textContent = editId ? 'Saving...' : 'Adding...';
 
-    $('#productMsg').textContent = 'Product added.';
-    e.currentTarget.reset();
+    await api(
+      editId
+        ? `/api/admin/products/${editId}`
+        : '/api/admin/products',
+      {
+        method: editId ? 'PUT' : 'POST',
+        body: f
+      }
+    );
+
+    $('#productMsg').textContent = editId
+      ? 'Product updated successfully.'
+      : 'Product added successfully.';
+
+    form.reset();
+    delete form.dataset.editId;
+
+    submit.textContent = '+ Add product';
 
     await loadProducts();
 
   } catch (err) {
     $('#productMsg').textContent = err.message;
+  } finally {
+    submit.disabled = false;
   }
 };
+
+// TABS
 
 document.querySelectorAll('[data-tab]').forEach(b => {
   b.onclick = () => {
@@ -261,39 +291,39 @@ function esc(s) {
 function safeUrl(value) {
   try {
     const url = new URL(value, window.location.origin);
-
-    if (!['http:', 'https:'].includes(url.protocol)) return '#';
-
-    return esc(url.href);
+    return ['http:', 'https:'].includes(url.protocol)
+      ? esc(url.href)
+      : '#';
   } catch {
     return '#';
   }
 }
 
-boot().catch(() => {});
+boot().catch(err => {
+  $('#loginMsg').textContent = err.message;
+});
 
-document.getElementById("adminLogoutBtn")?.addEventListener("click", async () => {
-  const button = document.getElementById("adminLogoutBtn");
+// LOGOUT
+
+document.getElementById('adminLogoutBtn')?.addEventListener('click', async () => {
+  const button = document.getElementById('adminLogoutBtn');
 
   button.disabled = true;
-  button.textContent = "Logging out...";
+  button.textContent = 'Logging out...';
 
   try {
-    const response = await fetch("/api/auth/logout", {
-      method: "POST",
-      credentials: "include"
+    const response = await fetch('/api/auth/logout', {
+      method: 'POST',
+      credentials: 'include'
     });
 
-    if (!response.ok) {
-      throw new Error("Logout failed");
-    }
+    if (!response.ok) throw new Error('Logout failed');
 
-    window.location.href = "/login?role=admin";
+    window.location.href = '/login?role=admin';
 
   } catch (error) {
-    console.error("Logout error:", error);
     button.disabled = false;
-    button.textContent = "Logout";
-    alert("Logout nahi ho paya. Please try again.");
+    button.textContent = 'Logout';
+    alert(error.message);
   }
 });

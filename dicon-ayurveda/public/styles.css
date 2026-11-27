@@ -712,3 +712,24 @@ footer a:hover {
     gap: 10px;
   }
 }
+
+
+/* Dynamic product catalogue and compact admin cards */
+.admin-grid > *, #productsList, .admin-product-copy { min-width: 0; }
+.admin-products-grid { display: grid; gap: 14px; }
+.admin-product-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; align-items: start; padding: 14px; border: 1px solid #e5e8df; border-radius: 14px; background: #fff; }
+.admin-product-image { display: block; width: 112px; height: 112px; max-width: 100%; object-fit: contain; background: #f7f8f3; border-radius: 8px; }
+.admin-product-copy { overflow-wrap: anywhere; }
+.admin-product-copy h3 { margin: 0 0 8px; }
+.admin-product-copy p { margin: 0 0 10px; line-height: 1.5; }
+.admin-product-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.store-products-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 24px; max-width: 1100px; margin: 0 auto; }
+.store-product-card { min-width: 0; display: flex; flex-direction: column; border: 1px solid #e5e8df; border-radius: 18px; overflow: hidden; background: #fff; }
+.store-product-image { height: 260px; background: #f7f8f3; display: grid; place-items: center; overflow: hidden; }
+.store-product-image img { display: block; width: 100%; height: 260px; object-fit: contain; }
+.store-product-copy { display: flex; flex-direction: column; flex: 1; padding: 22px; overflow-wrap: anywhere; }
+.store-product-copy h3 { margin: 0 0 10px; color: #173c2b; font: 600 24px 'Playfair Display', serif; }
+.store-product-copy p { line-height: 1.6; color: #716a79; }
+.store-product-price { margin-top: auto; padding: 12px 0; display: flex; flex-wrap: wrap; gap: 12px; color: #173c2b; }
+.product-order-btn { border: 0; border-radius: 8px; padding: 14px; background: #173c2b; color: white; font: inherit; font-weight: 600; cursor: pointer; }
+@media(max-width: 480px) { .admin-product-card { grid-template-columns: 76px minmax(0,1fr); gap: 10px; padding: 10px; } .admin-product-image { width: 76px; height: 76px; } .store-product-image, .store-product-image img { height: 220px; } }

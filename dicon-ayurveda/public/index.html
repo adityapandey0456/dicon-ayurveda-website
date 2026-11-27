@@ -419,6 +419,17 @@
 
 <main>
 
+<!-- PRODUCT -->
+<section class="product-section section" id="product">
+  <div class="section-heading">
+    <span class="eyebrow">OUR PRODUCTS</span>
+    <h2>Explore our <em>products</em></h2>
+    <p>Discover our Ayurvedic products and send an order enquiry.</p>
+  </div>
+  <div id="storeProductGrid" class="store-products-grid" aria-live="polite"></div>
+  <small class="fine-print">Our team will confirm availability, price and delivery after your enquiry.</small>
+</section>
+
 <!-- HERO -->
 
 <section class="hero">
@@ -622,90 +633,7 @@
   </div>
 </section>
 
-<!-- PRODUCT -->
 
-<section class="product-section section" id="product">
-
-  <div class="section-heading">
-    <span class="eyebrow">OUR FEATURED PRODUCT</span>
-    <h2>Meet <em>DIACARE</em></h2>
-    <p>
-      Get to know our featured herbal powder and explore its
-      product information.
-    </p>
-  </div>
-
-  <div class="product-layout">
-
-    <div class="product-gallery">
-
-      <div class="main-photo">
-        <img
-          id="mainProductImage"
-          src="/uploads/diacare-front.jpeg"
-          alt="DIACARE Herbal Powder front label"
-        >
-      </div>
-
-      <div class="thumbs">
-        <button class="thumb active" data-image="/uploads/diacare-front.jpeg">
-          <img src="/uploads/diacare-front.jpeg" alt="Front label">
-        </button>
-
-        <button class="thumb" data-image="/uploads/diacare-back.jpeg">
-          <img src="/uploads/diacare-back.jpeg" alt="Back label">
-        </button>
-      </div>
-
-    </div>
-
-    <div class="product-info">
-
-      <span class="pill">HERBAL POWDER</span>
-
-      <h3 id="productName">DIACARE Herbal Powder</h3>
-
-      <div class="price" id="productPrice">
-        Price shared on enquiry
-      </div>
-
-      <p id="productDescription">
-        An Ayurvedic herbal powder marketed for glucose-metabolism
-        support. Please read the product label and consult a
-        qualified healthcare professional before use.
-      </p>
-
-      <div class="product-points">
-        <div>✓ Product label images available</div>
-        <div>✓ Direct customer assistance</div>
-        <div>✓ Unique enquiry tracking ID</div>
-        <div>✓ Order progress updates</div>
-      </div>
-
-      <div class="qty-line">
-        <label for="quantity">Quantity</label>
-
-        <div class="qty-control">
-          <button id="qtyMinus" aria-label="Decrease quantity">−</button>
-          <input id="quantity" type="number" min="1" max="99" value="1">
-          <button id="qtyPlus" aria-label="Increase quantity">+</button>
-        </div>
-      </div>
-
-      <button class="btn btn-primary btn-wide" id="orderBtn">
-        Enquire / Order on WhatsApp <span>↗</span>
-      </button>
-
-      <small class="fine-print">
-        Submitting an enquiry does not mean an order is confirmed.
-        Our team will contact you to confirm availability, price and delivery.
-      </small>
-
-    </div>
-
-  </div>
-
-</section>
 
 <!-- OUR APPROACH -->
 
@@ -971,6 +899,7 @@
     <form id="orderForm">
 
       <input type="hidden" name="productId" id="orderProductId">
+      <p>Selected product: <strong id="orderProductName"></strong></p>
 
       <div class="form-grid">
 
@@ -991,7 +920,7 @@
 
         <label>
           Quantity
-          <input name="quantity" type="number" min="1" max="99" value="1" required>
+          <input name="quantity" id="orderQuantity" type="number" min="1" max="99" value="1" required>
         </label>
 
         <label class="full">

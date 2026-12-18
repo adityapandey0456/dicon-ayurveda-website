@@ -4,19 +4,28 @@
 
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+
+  <meta name="viewport"
+    content="width=device-width,initial-scale=1">
+
   <meta name="theme-color" content="#183d2b">
 
   <title>DICON AYURVEDA | Admin Dashboard</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect"
+    href="https://fonts.googleapis.com">
 
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect"
+    href="https://fonts.gstatic.com" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap"
+    rel="stylesheet">
 
   <link rel="stylesheet" href="/styles.css">
 
   <style>
+
     :root {
       --admin-green: #183d2b;
       --admin-dark: #102c1e;
@@ -31,6 +40,14 @@
       box-sizing: border-box;
     }
 
+    [hidden] {
+      display: none !important;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       margin: 0;
       background: var(--admin-cream);
@@ -43,6 +60,15 @@
     textarea,
     select {
       font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
     }
 
     .admin-wrap {
@@ -66,23 +92,50 @@
       box-shadow: 0 5px 20px rgba(20,50,30,.035);
     }
 
-    .admin-head .brand-mark {
-      background: var(--admin-green) !important;
-      color: #fff !important;
+    .admin-head .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--admin-green);
     }
 
-    .admin-head .brand {
-      text-decoration: none;
+    .brand-logo {
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    .admin-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 18px;
     }
 
     .admin-head .text-link {
       color: var(--admin-green);
       font-weight: 700;
+      font-size: 13px;
       text-decoration: none;
     }
 
     .admin-head .text-link:hover {
       color: var(--admin-gold);
+    }
+
+    .logout-btn {
+      padding: 10px 18px;
+      border: 1px solid #e9cece;
+      background: #fff7f7;
+      color: #a04444;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 8px;
+    }
+
+    .logout-btn:hover {
+      background: #fbe9e9;
     }
 
     .admin-label {
@@ -91,7 +144,7 @@
       letter-spacing: 2px;
       font-weight: 800;
       color: #71836d;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
     /* LOGIN */
@@ -145,7 +198,7 @@
       background: #fff;
       font-size: 13px;
       color: #26362b;
-      transition: border-color .2s, box-shadow .2s;
+      transition: .2s;
     }
 
     .admin-login input:focus,
@@ -156,28 +209,103 @@
       box-shadow: 0 0 0 3px rgba(102,138,101,.12);
     }
 
+    /* BUTTONS */
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 12px 18px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 9px;
+      transition: .2s;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
     .btn-primary {
       background: var(--admin-green) !important;
-      border-color: var(--admin-green) !important;
+      border: 1px solid var(--admin-green) !important;
+      color: #fff !important;
     }
 
     .btn-primary:hover {
       background: var(--admin-dark) !important;
     }
 
-    .admin-login .btn {
-      width: 100%;
-      padding: 14px;
-      border-radius: 9px;
+    .btn-outline {
+      background: #fff;
+      color: var(--admin-green);
+      border: 1px solid #b9cbb8;
     }
 
-    .notice {
-      font-size: 12px;
-      margin-top: 12px;
+    .btn-outline:hover {
+      background: var(--admin-sage);
+    }
+
+    .btn-edit {
+      background: #eaf0e7;
+      border: 1px solid #c6d7c2;
       color: var(--admin-green);
     }
 
-    /* DASHBOARD HEADING */
+    .btn-edit:hover {
+      background: var(--admin-green);
+      color: #fff;
+      border-color: var(--admin-green);
+    }
+
+    .btn-remove {
+      background: #fff7f7;
+      border: 1px solid #ead5d5;
+      color: #a04444;
+    }
+
+    .btn-remove:hover {
+      background: #fbe9e9;
+    }
+
+    /* NOTIFICATIONS */
+
+    .notice {
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--admin-green);
+    }
+
+    .notice:empty {
+      display: none;
+    }
+
+    .notice-success,
+    .notice-error,
+    .notice-info {
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+
+    .notice-success {
+      background: #e8f5e9;
+      color: #216b37;
+      border: 1px solid #c4e3ca;
+    }
+
+    .notice-error {
+      background: #fff0f0;
+      color: #a04444;
+      border: 1px solid #ebcaca;
+    }
+
+    .notice-info {
+      background: #f4f1e7;
+      color: #80662f;
+      border: 1px solid #e7dfc8;
+    }
+
+    /* DASHBOARD */
 
     .dashboard-heading {
       display: flex;
@@ -376,20 +504,13 @@
       resize: vertical;
     }
 
-    .admin-table a {
-      color: var(--admin-green);
-      font-size: 11px;
-      font-weight: 700;
-    }
-
     .admin-table .btn {
       padding: 10px 14px;
       font-size: 11px;
-      border-radius: 8px;
       white-space: nowrap;
     }
 
-    /* PRODUCTS */
+    /* PRODUCT MANAGEMENT */
 
     .admin-grid {
       display: grid;
@@ -407,56 +528,174 @@
       resize: vertical;
     }
 
-    .admin-card button {
-      cursor: pointer;
+    #productEditor {
+      scroll-margin-top: 20px;
+      transition: border-color .25s, box-shadow .25s;
     }
 
-    .product-item {
+    #productEditor.editing-mode {
+      border-color: var(--admin-gold);
+      box-shadow: 0 0 0 3px rgba(189,149,83,.1);
+    }
+
+    .editing-mode .admin-label {
+      color: #9a763d;
+    }
+
+    .form-actions {
+      display: grid;
+      gap: 9px;
+    }
+
+    .form-actions .btn {
+      width: 100%;
+    }
+
+    .image-help {
+      color: var(--admin-muted);
+      font-size: 11px;
+      font-weight: 400;
+      line-height: 1.6;
+    }
+
+    .image-preview-box {
+      padding: 14px;
+      border: 1px dashed #bdcbb8;
+      border-radius: 10px;
+      background: #f7f9f4;
+    }
+
+    .image-preview-box span {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--admin-green);
+      margin-bottom: 10px;
+    }
+
+    .image-preview-box img {
+      display: block;
+      width: 100%;
+      height: 150px;
+      object-fit: contain;
+      background: #fff;
+      border-radius: 8px;
+    }
+
+    .admin-products-grid {
+      display: grid;
+      grid-template-columns: repeat(
+        auto-fit, minmax(min(100%, 240px), 1fr)
+      );
+      gap: 18px;
+    }
+
+    .admin-product-card {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--admin-border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #fff;
+      transition: .25s;
+    }
+
+    .admin-product-card:hover {
+      border-color: #bacbb5;
+      box-shadow: 0 8px 25px rgba(24,61,43,.07);
+    }
+
+    .admin-product-image-wrap {
+      height: 210px;
+      padding: 15px;
+      background: #f6f7f2;
+      display: grid;
+      place-items: center;
+    }
+
+    .admin-product-image {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      object-fit: contain;
+    }
+
+    .admin-product-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      flex: 1;
+      padding: 20px;
+    }
+
+    .product-active-tag {
+      display: inline-block;
+      padding: 5px 9px;
+      background: #eaf0e7;
+      color: #53764e;
+      font-size: 10px;
+      font-weight: 700;
+      border-radius: 20px;
+      margin-bottom: 12px;
+    }
+
+    .admin-product-copy h3 {
+      font: 600 21px 'Playfair Display', serif;
+      color: var(--admin-green);
+      margin: 0 0 10px;
+      overflow-wrap: anywhere;
+    }
+
+    .admin-product-copy p {
+      font-size: 12px;
+      line-height: 1.8;
+      color: #758074;
+      margin: 0 0 15px;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .product-price-row {
       display: flex;
       align-items: center;
-      gap: 15px;
-      padding: 15px 0;
-      border-bottom: 1px solid var(--admin-border);
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: auto;
+      margin-bottom: 18px;
     }
 
-    .product-item:first-child {
-      padding-top: 5px;
-    }
-
-    .product-item:last-child {
-      border-bottom: none;
-    }
-
-    .product-item img {
-      width: 65px;
-      height: 65px;
-      object-fit: cover;
-      background: #f2f3ed;
-      border-radius: 10px;
-    }
-
-    .product-item div {
-      flex: 1;
-      min-width: 0;
-      font-size: 12px;
-      line-height: 1.7;
-    }
-
-    .product-item div b {
+    .product-price-row strong {
       color: var(--admin-green);
+      font-size: 20px;
+      font-weight: 800;
     }
 
-    .product-item button {
-      padding: 9px 13px;
-      border: 1px solid #ead5d5;
-      color: #a04444;
-      background: #fff7f7;
-      border-radius: 8px;
-      font-size: 11px;
+    .product-price-row del {
+      font-size: 12px;
+      color: #929a90;
     }
 
-    .product-item button:hover {
-      background: #fbe9e9;
+    .admin-product-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .admin-product-actions .btn {
+      flex: 1;
+      padding: 11px 10px;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      padding: 35px 20px;
+      text-align: center;
+      border: 1px dashed var(--admin-border);
+      border-radius: 10px;
+      background: #fafbf8;
+      color: var(--admin-muted);
+      font-size: 13px;
     }
 
     /* FOOTER */
@@ -474,7 +713,13 @@
 
     /* RESPONSIVE */
 
-    @media(max-width: 900px) {
+    @media(max-width: 1000px) {
+      .admin-grid {
+        grid-template-columns: 300px minmax(0,1fr);
+      }
+    }
+
+    @media(max-width: 850px) {
       .admin-grid {
         grid-template-columns: 1fr;
       }
@@ -485,13 +730,22 @@
     }
 
     @media(max-width: 600px) {
+
       .admin-wrap {
         padding: 14px;
       }
 
       .admin-head {
-        padding: 15px;
+        padding: 14px;
         border-radius: 12px;
+        flex-wrap: wrap;
+      }
+
+      .admin-head-actions {
+        width: 100%;
+        justify-content: space-between;
+        padding-top: 10px;
+        border-top: 1px solid var(--admin-border);
       }
 
       .dashboard-heading {
@@ -533,11 +787,21 @@
         padding: 25px 20px;
       }
 
+      .admin-products-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .admin-product-image-wrap {
+        height: 230px;
+      }
+
       .admin-footer {
         flex-direction: column;
       }
     }
+
   </style>
+
 </head>
 
 <body>
@@ -546,51 +810,64 @@
 
   <!-- HEADER -->
 
- 
-<header class="admin-head">
+  <header class="admin-head">
 
-  <a class="brand" href="/">
-   <img src="/images/logo.jpeg"
-     alt="DICON AYURVEDA"
-     class="brand-logo"
-     width="60"
-     height="60">
-    <span>
-      DICON <b>AYURVEDA</b>
-      <small>ADMIN CONSOLE</small>
-    </span>
-  </a>
+    <a class="brand" href="/">
 
-  <div class="admin-head-actions">
-    <a href="/" class="text-link">
-      ← View website
+      <img
+        src="/images/logo.jpeg"
+        alt="DICON AYURVEDA"
+        class="brand-logo"
+        width="60"
+        height="60"
+      >
+
+      <span>
+        DICON <b>AYURVEDA</b>
+        <small>ADMIN CONSOLE</small>
+      </span>
+
     </a>
 
-    <button type="button" id="adminLogoutBtn" class="logout-btn">
-      Logout
-    </button>
-  </div>
+    <div class="admin-head-actions">
 
-</header>
+      <a href="/store" class="text-link">
+        ← View website
+      </a>
 
+      <button
+        type="button"
+        id="adminLogoutBtn"
+        class="logout-btn"
+      >
+        Logout
+      </button>
+
+    </div>
+
+  </header>
 
   <!-- LOGIN -->
 
-  <section id="loginPanel" class="admin-card admin-login">
+  <section id="loginPanel"
+    class="admin-card admin-login">
 
-    <span class="admin-label">DICON AYURVEDA</span>
+    <span class="admin-label">
+      DICON AYURVEDA
+    </span>
 
     <h2>Welcome back.</h2>
 
     <p>
-      Sign in to manage customer enquiries, products,
-      shipments and delivery updates.
+      Sign in to manage customer enquiries,
+      products, shipments and delivery updates.
     </p>
 
     <form id="loginForm">
 
       <label>
         Admin email
+
         <input
           name="email"
           type="email"
@@ -602,6 +879,7 @@
 
       <label>
         Password
+
         <input
           name="password"
           type="password"
@@ -611,11 +889,17 @@
         >
       </label>
 
-      <button class="btn btn-primary">
+      <button
+        type="submit"
+        class="btn btn-primary"
+      >
         Sign in to dashboard →
       </button>
 
-      <div id="loginMsg" class="notice"></div>
+      <div id="loginMsg"
+        class="notice"
+        role="status">
+      </div>
 
     </form>
 
@@ -632,19 +916,23 @@
     <div class="dashboard-heading">
 
       <div>
-        <span class="admin-label">ADMINISTRATION</span>
+
+        <span class="admin-label">
+          ADMINISTRATION
+        </span>
 
         <h1>Dashboard overview</h1>
 
         <p>
-          Manage your DICON AYURVEDA store and customer orders.
+          Manage your DICON AYURVEDA store
+          and customer orders.
         </p>
+
       </div>
 
       <span class="dashboard-tag">
         ● ADMIN PANEL
       </span>
-      
 
     </div>
 
@@ -676,11 +964,18 @@
 
     <div class="tabs">
 
-      <button class="active" data-tab="orders">
-        📦 Orders & enquiries
+      <button
+        type="button"
+        class="active"
+        data-tab="orders"
+      >
+        📦 Orders &amp; enquiries
       </button>
 
-      <button data-tab="products">
+      <button
+        type="button"
+        data-tab="products"
+      >
         🌿 Products
       </button>
 
@@ -690,7 +985,9 @@
 
     <section id="ordersTab" class="admin-card">
 
-      <span class="admin-label">CUSTOMER MANAGEMENT</span>
+      <span class="admin-label">
+        CUSTOMER MANAGEMENT
+      </span>
 
       <h2>Customer enquiries</h2>
 
@@ -709,13 +1006,12 @@
               <th>CUSTOMER</th>
               <th>PRODUCT</th>
               <th>ORDER STATUS</th>
-              <th>COURIER & DELIVERY DETAILS</th>
+              <th>COURIER &amp; DELIVERY DETAILS</th>
               <th>ACTION</th>
             </tr>
           </thead>
 
-          <tbody id="ordersBody">
-          </tbody>
+          <tbody id="ordersBody"></tbody>
 
         </table>
 
@@ -725,43 +1021,63 @@
 
     <!-- PRODUCTS -->
 
-    <div id="productsTab" class="admin-grid" hidden>
+    <div id="productsTab"
+      class="admin-grid" hidden>
 
-      <!-- ADD PRODUCT -->
+      <!-- ADD / EDIT PRODUCT -->
 
-      <section class="admin-card">
+      <section
+        id="productEditor"
+        class="admin-card"
+      >
 
-        <span class="admin-label">INVENTORY MANAGEMENT</span>
+        <span class="admin-label">
+          INVENTORY MANAGEMENT
+        </span>
 
-        <h2>Add a product</h2>
+        <h2 id="productFormTitle">
+          Add a product
+        </h2>
 
-        <p class="card-description">
-          Add a new product to your DICON AYURVEDA website.
+        <p
+          id="productFormDescription"
+          class="card-description"
+        >
+          Add a new product to your
+          DICON AYURVEDA website.
         </p>
 
-        <form id="productForm" enctype="multipart/form-data">
+        <form
+          id="productForm"
+          enctype="multipart/form-data"
+        >
 
           <label>
             Product name
+
             <input
               name="name"
               required
+              maxlength="120"
               placeholder="Enter product name"
             >
           </label>
 
           <label>
             Product description
+
             <textarea
               name="description"
               rows="5"
               required
+              maxlength="2000"
               placeholder="Describe your product..."
             ></textarea>
           </label>
 
           <label>
             Price (₹)
+
             <input
               name="price"
               type="number"
@@ -773,6 +1089,7 @@
 
           <label>
             Compare-at price (optional)
+
             <input
               name="comparePrice"
               type="number"
@@ -782,20 +1099,91 @@
             >
           </label>
 
+          <!-- CURRENT PRODUCT IMAGE -->
+
+          <div
+            id="currentImageBox"
+            class="image-preview-box"
+            hidden
+          >
+
+            <span>Current product image</span>
+
+            <img
+              id="currentProductImage"
+              alt="Current product image"
+            >
+
+          </div>
+
+          <!-- UPLOAD PRODUCT IMAGE -->
+
           <label>
             Product image
+
             <input
+              id="productImageInput"
               name="image"
               type="file"
               accept="image/png,image/jpeg,image/webp"
             >
+
+            <small
+              id="imageHelp"
+              class="image-help"
+            >
+              JPG, PNG or WEBP.
+              Maximum file size: 5 MB.
+            </small>
+
           </label>
 
-          <button class="btn btn-primary">
-            + Add product
-          </button>
+          <!-- NEW IMAGE PREVIEW -->
 
-          <div id="productMsg" class="notice"></div>
+          <div
+            id="newImageBox"
+            class="image-preview-box"
+            hidden
+          >
+
+            <span>New image preview</span>
+
+            <img
+              id="newProductImage"
+              alt="New product image preview"
+            >
+
+          </div>
+
+          <!-- FORM ACTIONS -->
+
+          <div class="form-actions">
+
+            <button
+              type="submit"
+              id="productSubmitBtn"
+              class="btn btn-primary"
+            >
+              + Add product
+            </button>
+
+            <button
+              type="button"
+              id="cancelEditBtn"
+              class="btn btn-outline"
+              hidden
+            >
+              Cancel Editing
+            </button>
+
+          </div>
+
+          <div
+            id="productMsg"
+            class="notice"
+            role="status"
+            aria-live="polite"
+          ></div>
 
         </form>
 
@@ -805,12 +1193,15 @@
 
       <section class="admin-card">
 
-        <span class="admin-label">YOUR CATALOGUE</span>
+        <span class="admin-label">
+          YOUR CATALOGUE
+        </span>
 
         <h2>Manage products</h2>
 
         <p class="card-description">
-          View and manage the products currently listed on your website.
+          View, edit and manage the products
+          currently listed on your website.
         </p>
 
         <div id="productsList">
@@ -828,7 +1219,8 @@
   <footer class="admin-footer">
 
     <span>
-      © <span id="adminYear">2026</span> DICON AYURVEDA
+      © <span id="adminYear">2026</span>
+      DICON AYURVEDA
     </span>
 
     <span>
@@ -839,12 +1231,7 @@
 
 </div>
 
-<script>
-  document.getElementById('adminYear').textContent =
-    new Date().getFullYear();
-</script>
-
-<script src="/admin.js"></script>
+<script src="/admin.js?v=20261218-2"></script>
 
 </body>
 </html>
